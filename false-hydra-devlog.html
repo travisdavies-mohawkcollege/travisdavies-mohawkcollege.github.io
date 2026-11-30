@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A False Hydra game-jam postmortem about retro horror visuals, investigation design, finite state machines, playtesting, settings, and player experience.">
+  <title>False Hydra Development Log | Travis Davies</title>
+  <link rel="icon" type="image/png" href="assets/images/vivi-avatar.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">
+      <img class="site-nav__avatar" src="assets/images/vivi-avatar.png" alt="">
+      <span>Travis Davies</span>
+    </a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html" aria-current="page">Devlogs</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <header class="project-header">
+      <p class="eyebrow">Retro horror · Game-jam postmortem</p>
+      <h1>False Hydra</h1>
+      <p class="lede">
+        Building a memorable atmosphere in one week—and learning that a strong visual identity cannot replace a tested, readable player experience.
+      </p>
+      <ul class="project-meta" aria-label="Project details">
+        <li>Role: solo developer</li>
+        <li>Engine: Unity</li>
+        <li>Jam: Brackeys Game Jam 2026.2</li>
+        <li>Status: playable prototype</li>
+      </ul>
+    </header>
+
+    <section class="project-overview" aria-label="Project overview">
+      <div>
+        <h2>About the project</h2>
+        <p>
+          False Hydra is a first-person horror investigation game set in the fog-covered town of New Cheshire. Each night, a resident disappears from both the town and everyone else's memory. The player studies the villagers, records suspects in a journal, and tries to identify the shapeshifter before too many people vanish.
+        </p>
+      </div>
+
+      <div>
+        <h3>Reflection focus</h3>
+        <p>
+          This entry looks at how I created the game's retro atmosphere, why my familiar finite state machine became difficult to extend, and how prioritizing vibe over playtesting limited the potential of the investigation itself.
+        </p>
+      </div>
+    </section>
+
+    <section class="devlog-list" aria-labelledby="development-log-heading">
+      <h2 id="development-log-heading">Development log</h2>
+
+      <article class="devlog-entry" id="atmosphere-and-player-experience">
+        <header class="entry-header">
+          <p class="entry-meta"><time datetime="2026-08-30">August 30, 2026</time></p>
+          <h3>When Atmosphere Outpaced the Game</h3>
+          <p class="entry-summary">
+            VNTG, low-poly assets, heavy fog, and time-of-day lighting gave False Hydra a distinct identity quickly, but the investigation loop did not receive the same iteration, onboarding, or accessibility work.
+          </p>
+        </header>
+
+        <aside class="reflection" aria-labelledby="false-hydra-reflection-heading">
+          <h4 id="false-hydra-reflection-heading">Design reasoning at a glance</h4>
+          <dl>
+            <dt>Intention</dt>
+            <dd>Create a horror mystery where players notice changes in a town whose residents cannot remember the people being taken.</dd>
+            <dt>Visual decision</dt>
+            <dd>Unify sourced low-poly assets through VNTG's PSX rendering, low resolution, dithering, noisy fog, and a changing directional light.</dd>
+            <dt>Technical decision</dt>
+            <dd>Build NPC behaviour with the hand-authored finite state machine pattern I already understood from the Poker Prototype.</dd>
+            <dt>Trade-off</dt>
+            <dd>The game established its mood quickly, but visual polish consumed time that the investigation, settings, dialogue, navigation, and player guidance needed.</dd>
+            <dt>Lesson</dt>
+            <dd>In a game jam, a convincing atmosphere should support a tested player experience rather than become a substitute for one.</dd>
+          </dl>
+        </aside>
+
+        <h4>Building Horror from a Shared Visual Language</h4>
+        <p>
+          A one-week jam did not leave time to model an entire town, its residents, and every interior from scratch. I used low-poly assets from several creators and treated visual direction as the work of making those different sources feel like they belonged to one game. The simple geometry was useful for horror because distant shapes remained readable while individual details became uncertain in the fog.
+        </p>
+        <p>
+          VNTG gave me a fast way to push that material toward an older console aesthetic. The final post-process rendered the scene at a virtual resolution of 320 by 180, reduced colour precision, added pixel-perfect dithering, and layered noisy grey fog over the town. The effect hid some of the differences between asset packs while turning limited visibility into tension. The player could usually see enough to recognize a road, building, or person, but not enough to feel completely certain about what was waiting farther away.
+        </p>
+
+        <figure>
+          <img src="assets/images/false-hydra-village.png" alt="A nearly monochrome low-poly town road disappearing into dense fog beneath a streetlight" loading="lazy">
+          <figcaption>VNTG's low resolution, dithering, and noisy fog helped turn a collection of low-poly assets into one restrained visual language.</figcaption>
+        </figure>
+
+        <h4>Lighting the Town Instead of Filling It</h4>
+        <p>
+          Lighting carried much of the atmosphere because the environment itself was intentionally sparse. The day-night system rotated a directional light through the sky, changed its intensity based on its height above the horizon, and blended between a warmer horizon colour and a neutral daylight colour. Streetlights and illuminated signs then became landmarks inside the fog rather than ordinary decoration.
+        </p>
+        <p>
+          This approach created effective individual views: a laundromat sign glowing through the haze, residents appearing as silhouettes between trees, or an empty street that became difficult to read after dark. Those scenes supported the idea that New Cheshire was slowly losing pieces of itself. Visually, the project reached the uneasy and outdated feeling I wanted.
+        </p>
+
+        <figure>
+          <img src="assets/images/false-hydra-notes.png" alt="A foggy low-poly street at night with an illuminated laundromat sign and an in-game date and time display" loading="lazy">
+          <figcaption>Lighting and signage created navigational landmarks, but the scale of the town still made the investigation harder to understand than it needed to be.</figcaption>
+        </figure>
+
+        <h4>The Investigation Had More Potential Than I Reached</h4>
+        <p>
+          The core concept had room for a deeper deduction game. Villagers followed daily plans, moved between home, work, and wandering states, and used different dialogue according to what they were doing. The shapeshifter could blend into this routine, stalk the player, stop when observed, flee when approached, and return to normal behaviour. At the end of a day another resident disappeared, forcing the player to compare what they remembered against the names and observations stored in their journal.
+        </p>
+        <p>
+          In practice, I did not test this loop enough. I spent too much of the jam tuning the look of the town and not enough time watching new players try to understand their goal. The map was too large for the amount of meaningful evidence inside it, dialogue repeated too often, and the game did not clearly teach players that they needed to identify unusual behaviour, sign a suspect's journal page, and submit that evidence. A premise about memory and uncertainty can tolerate some confusion, but confusion about the controls and objective is not the same as intentional mystery.
+        </p>
+        <p>
+          That lack of testing made the gameplay shallower than the premise should have allowed. The most interesting version of False Hydra would ask players to build and revise theories across several days, recognize believable deviations in routines, and accept the risk of accusing the wrong person. The jam version contains the structure of that loop, but not enough varied evidence or readable feedback to make deduction feel earned. It functions better as a proof of concept for the atmosphere than as the replayable investigation I imagined.
+        </p>
+
+        <figure>
+          <img src="assets/images/false-hydra-encounter.png" alt="Two low-poly villagers walking through a foggy forest while an in-game date and time display sits in the corner" loading="lazy">
+          <figcaption>Villager schedules and the shapeshifter's unusual movement were meant to become evidence, but they needed more variety and clearer framing to support reliable player deductions.</figcaption>
+        </figure>
+
+        <h4>Familiarity Was Not the Same as Suitability</h4>
+        <p>
+          I reached for a finite state machine because it was the first practical option available to me and because I had already used the pattern in the Poker Prototype. Each NPC owned separate state objects for idling, wandering, working, returning home, following, and avoiding the player. A second layer of logic tracked the shapeshifter's phases—blending, stalking, watching, fleeing, and recovering—then told the underlying NPC state machine which movement behaviour to enter.
+        </p>
+        <p>
+          The approach worked, but the behaviour became split between state classes, the schedule controller, time events, and shapeshifter phase transitions. Understanding one visible action often meant tracing code across several files. In a short jam, that made it expensive to answer basic design questions such as why an NPC chose a destination, which condition caused a transition, or how a new clue-producing behaviour should interrupt the daily schedule.
+        </p>
+        <p>
+          Unity Behaviour graphs would likely have made this project easier to inspect and change. A graph could have exposed schedules, perception checks, interruptions, and shapeshifter priorities in one visual structure while keeping shared values in a blackboard. More importantly, it would have made the behaviour easier to tune as a design system rather than only as code. A graph would not have solved weak testing by itself, but it could have reduced the cost of creating and comparing more varied behaviours.
+        </p>
+        <p>
+          The lesson I am carrying forward is that the tool I can implement fastest on the first day is not automatically the tool that will support the remaining six days. Familiarity reduces startup time, but it does not guarantee low iteration cost. Before committing to a structure, I need to consider how often the design will change and how clearly I will be able to observe those changes while the jam is still moving.
+        </p>
+
+        <h4>Settings Are Part of the Game, Not Post-Jam Polish</h4>
+        <p>
+          False Hydra had internal values for mouse and controller sensitivity, along with separate audio levels for music and ambience, but players had no settings menu through which to control them. Escape could release the cursor, but there was no proper pause experience. This became an immediate player-experience problem when the music entered at an uncomfortable volume and players had no way to adjust it.
+        </p>
+        <p>
+          In future game jams, I will reserve time for a small but complete settings menu that covers master volume, sensitivity, display mode, and pausing. These options do not need elaborate presentation. They need to exist early enough that testers can experience the intended movement, audio, and atmosphere without fighting the game. Accessibility and comfort influence every piece of feedback that follows.
+        </p>
+
+        <h4>Changing My Priorities for Future Jams</h4>
+        <p>
+          My future jam process will begin with the smallest complete version of the player's loop: meet a few residents, observe a meaningful contradiction, record a suspect, submit the accusation, and understand the result. I want that loop in front of other players before expanding the town or polishing the rendering. Testing should determine whether the space needs to be smaller, whether dialogue provides useful evidence, and whether the journal explains itself without a developer standing nearby.
+        </p>
+        <p>
+          I would still use strong visual constraints because False Hydra proved how quickly a deliberate render style can establish identity. The change is that presentation will receive a time budget rather than becoming the project around which everything else is squeezed. The game's strongest atmosphere came from a clear premise, fog, lighting, audio, and selective detail; it did not require every available hour.
+        </p>
+        <p>
+          False Hydra taught me that player experience is the test that gives every other decision meaning. The visuals succeeded at making people curious, but curiosity needs a clear and responsive game underneath it. My next game-jam project should preserve that atmosphere while giving the player enough guidance, comfort, and mechanical depth to explore it fully.
+        </p>
+
+        <div class="button-row">
+          <a class="button button--primary" href="https://wasdwasdasdasd.itch.io/false-hydra">Try False Hydra on itch.io →</a>
+        </div>
+      </article>
+    </section>
+
+    <div class="button-row">
+      <a class="button" href="devlogs.html">← Back to all devlogs</a>
+      <a class="button" href="#main-content">Return to top ↑</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
+</body>
+</html>
