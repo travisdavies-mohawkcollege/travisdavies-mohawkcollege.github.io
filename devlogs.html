@@ -3,32 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Devlogs | Travis Davies</title>
+  <meta name="description" content="Development logs by Travis Davies, covering game-design decisions, technical processes, and lessons learned.">
+  <title>Development Logs | Travis Davies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="devlogs.html">Devlogs</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">Travis Davies</a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html" aria-current="page">Devlogs</a>
+    </div>
   </nav>
 
-  <main>
-    <h1>Devlogs</h1>
+  <main id="main-content">
+    <header class="page-header">
+      <p class="eyebrow">Process documentation</p>
+      <h1>Development logs</h1>
+      <p class="lede">
+        Reflections on design intentions, implementation decisions, failed assumptions, and lessons that can carry into future projects.
+      </p>
+    </header>
 
-    <section>
-      <h2>Active Development</h2>
-      <ul>
-        <li>
-          <a href="crypt-devlog.html">Crypt Project Devlog</a>
-        </li>
-      </ul>
+    <section aria-labelledby="active-projects">
+      <h2 id="active-projects">Active development</h2>
+      <div class="card-grid">
+        <article class="card">
+          <p class="eyebrow">Capstone project · 2026</p>
+          <h3>Crypt</h3>
+          <p>
+            A continuing record of the procedural dungeon, inventory and equipment systems, accessibility settings, and visual direction behind a roguelite dungeon crawler.
+          </p>
+          <p>
+            Each entry discusses the problem being addressed, the reasoning behind the chosen approach, and what the result taught me.
+          </p>
+          <p><a href="crypt-devlog.html">Read the Crypt development log →</a></p>
+        </article>
+      </div>
     </section>
 
-    <section>
-      <h2>Inactive Projects</h2>
-      <p>No inactive projects yet.</p>
+    <section aria-labelledby="inactive-projects">
+      <h2 id="inactive-projects">Archived projects</h2>
+      <p class="muted">No archived project logs yet.</p>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
 </body>
 </html>

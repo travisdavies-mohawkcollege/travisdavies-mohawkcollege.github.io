@@ -3,24 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Travis Davies' Portfolio</title>
+  <meta name="description" content="Portfolio and development writing by Ontario game designer and developer Travis Davies.">
+  <title>Travis Davies | Game Designer &amp; Developer</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <main>
-    <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="devlogs.html">Devlogs</a>
-    </nav>
-    <h1>Travis Davies</h1>
-    <p>Game Designer and Developer.</p>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <p>Passionate about creating, playing and talking about games.</p>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">Travis Davies</a>
+    <div class="site-nav__links">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html">Devlogs</a>
+    </div>
+  </nav>
 
-    <h2>Links</h2>
-    <p> <a href="https://www.linkedin.com/in/travis-davies-61333b179/">Linkedin<</a>
-    <p> <a href="https://wasdwasdasdasd.itch.io">Itch.io<</a> </p>
+  <main id="main-content">
+    <header class="page-header">
+      <p class="eyebrow">Game design · Systems development</p>
+      <h1>Travis Davies</h1>
+      <p class="lede">
+        I design and build game systems, then document the decisions, trade-offs, and lessons behind them.
+      </p>
+      <div class="button-row">
+        <a class="button button--primary" href="crypt-devlog.html">Read the Crypt devlog</a>
+        <a class="button" href="about.html">About my work</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="featured-work">
+      <p class="eyebrow">Featured work</p>
+      <h2 id="featured-work">Current project</h2>
+      <div class="card-grid">
+        <article class="card">
+          <p class="eyebrow">JoyCrypt Games · Active development</p>
+          <h3>Crypt</h3>
+          <p>
+            A roguelite dungeon crawler with looter-shooter systems, developed as a Mohawk College capstone project.
+            My devlog explores procedural dungeon generation, inventory architecture, accessibility settings, and environmental direction.
+          </p>
+          <p><a href="crypt-devlog.html">Explore the design process →</a></p>
+        </article>
+
+        <aside class="card" aria-labelledby="working-style">
+          <h3 id="working-style">What I focus on</h3>
+          <p>
+            I am interested in systems that make player choices visible: procedural spaces, loot and equipment, combat interactions, and the tools that keep those systems maintainable.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section aria-labelledby="external-links">
+      <p class="eyebrow">Elsewhere</p>
+      <h2 id="external-links">Links</h2>
+      <div class="button-row">
+        <a class="button" href="https://www.linkedin.com/in/travis-davies-61333b179/">LinkedIn</a>
+        <a class="button" href="https://wasdwasdasdasd.itch.io">Itch.io</a>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
 </body>
 </html>

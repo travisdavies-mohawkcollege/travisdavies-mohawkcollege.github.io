@@ -3,19 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="About Ontario game designer and developer Travis Davies.">
   <title>About | Travis Davies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="devlogs.html">Devlogs</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">Travis Davies</a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="devlogs.html">Devlogs</a>
+    </div>
   </nav>
 
-  <main>
-    <h1>About Me</h1>
-    <p>I am a game desiginer from Ontario.</p>
+  <main id="main-content">
+    <header class="page-header">
+      <p class="eyebrow">About</p>
+      <h1>Game designer and developer from Ontario.</h1>
+      <p class="lede">
+        I enjoy creating, playing, and discussing games, with a particular interest in the systems that shape how players explore, fight, and make decisions.
+      </p>
+    </header>
+
+    <section class="card-grid" aria-label="Background and approach">
+      <article class="card">
+        <h2>Background</h2>
+        <p>
+          I am studying Game Design and Development at Mohawk College. Crypt, my current capstone project, has pushed me to work across procedural generation, inventory and equipment architecture, combat systems, UI, and player-facing settings.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Approach</h2>
+        <p>
+          I try to begin with the experience a system should create, then build data and tools that support that intention. My devlogs reflect on why a direction was chosen, what failed, and what I would carry into a future project.
+        </p>
+      </article>
+    </section>
+
+    <section aria-labelledby="current-focus">
+      <p class="eyebrow">Current focus</p>
+      <h2 id="current-focus">Crypt</h2>
+      <p class="lede">
+        I am currently developing Crypt with JoyCrypt Games, combining replayable procedural layouts with handcrafted dungeon modules and randomized equipment progression.
+      </p>
+      <div class="button-row">
+        <a class="button button--primary" href="crypt-devlog.html">Read the project devlog</a>
+        <a class="button" href="https://wasdwasdasdasd.itch.io">View my Itch.io page</a>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
 </body>
 </html>

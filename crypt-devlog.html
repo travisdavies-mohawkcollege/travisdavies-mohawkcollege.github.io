@@ -3,45 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Crypt Devlog</title>
-
+  <meta name="description" content="A reflective development log for Crypt, covering procedural generation, inventory systems, settings, and environmental design.">
+  <title>Crypt Development Log | Travis Davies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-
 <body>
-  <!-- Navigation shown at the top of the page -->
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="devlogs.html">Devlogs</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">Travis Davies</a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html" aria-current="page">Devlogs</a>
+    </div>
   </nav>
 
-  <main>
-    <!-- Main project heading -->
-    <header>
+  <main id="main-content">
+    <header class="project-header">
+      <p class="eyebrow">JoyCrypt Games · Capstone project</p>
       <h1>Crypt</h1>
-      <p>Development notes and progress updates for Crypt.</p>
-      <p>Created by JoyCrypt Games</p>
-      <p><strong>Status:</strong> Active development</p>
+      <p class="lede">
+        A reflective development log following the design and construction of a roguelite dungeon crawler with looter-shooter systems.
+      </p>
+      <ul class="project-meta" aria-label="Project details">
+        <li>Role: game designer and developer</li>
+        <li>Engine: Unity</li>
+        <li>Status: active development</li>
+        <li>Mohawk College</li>
+      </ul>
     </header>
 
-    <!-- Short explanation of the project -->
-    <section>
-      <h2>About the Project</h2>
+    <section class="project-overview" aria-label="Project overview">
+      <div>
+        <h2>About the project</h2>
+        <p>
+          Crypt is a capstone project for Mohawk College's Game Design and Development program. Its central challenge is combining replayable procedural dungeons with authored spaces, readable combat, and equipment that makes each run feel meaningfully different.
+        </p>
+        <p>
+          These entries are not step-by-step tutorials. They document the intentions behind each system, the constraints that shaped my decisions, the trade-offs I encountered, and the lessons I would apply to future development work.
+        </p>
+      </div>
 
-      <p>
-        Crypt is a capstone project for the  Mohawk College Game Design/Development course. It is a roguelite dungeon crawler with looter shooter systems.
-      </p>
-      
+      <nav class="contents" aria-labelledby="contents-heading">
+        <h3 id="contents-heading">In this log</h3>
+        <ol>
+          <li><a href="#inventory-equipment">Inventory and equipment</a></li>
+          <li><a href="#dungeon-generator">Procedural dungeon generator</a></li>
+          <li><a href="#settings-visuals">Settings and visual direction</a></li>
+          <li><a href="#crypt-foundations">Early foundations</a></li>
+        </ol>
+      </nav>
     </section>
 
-    <!-- Add new devlog entries above the older entries -->
-    <section>
-      <h2>Development Log</h2>
+    <section class="devlog-list" aria-labelledby="development-log-heading">
+      <h2 id="development-log-heading">Development log</h2>
 
-<article>
-  <h3>November 30, 2026 — Building the Inventory and Equipment System</h3>
+<article class="devlog-entry" id="inventory-equipment">
+  <header class="entry-header">
+    <p class="entry-meta"><time datetime="2026-11-30">November 30, 2026</time></p>
+    <h3>Building the Inventory and Equipment System</h3>
+    <p class="entry-summary">
+      Designing one inventory model that can support stackable resources, unique randomized equipment, combat loadouts, and vendor transactions.
+    </p>
+  </header>
+
+  <aside class="reflection" aria-labelledby="inventory-reflection-heading">
+    <h4 id="inventory-reflection-heading">Design reasoning at a glance</h4>
+    <dl>
+      <dt>Problem</dt>
+      <dd>Resources need to stack, but equipment needs a persistent identity and unique statistics.</dd>
+      <dt>Decision</dt>
+      <dd>Separate shared item definitions from generated item instances, then let the loadout reference a specific instance.</dd>
+      <dt>Trade-off</dt>
+      <dd>The data model is more complex than a single item list, but it avoids duplicating definitions and supports reliable equipment validation.</dd>
+      <dt>Transferable lesson</dt>
+      <dd>Separate immutable design data from mutable player-owned state when many systems need to interpret the same object differently.</dd>
+    </dl>
+  </aside>
 
   <p>
     Another important system in Crypt is the player's inventory. 
@@ -66,7 +105,9 @@
     Equipment remains individually identifiable, while common resources can be stored efficiently.
   </p>
 
-  <!-- Screenshot suggestion: Several versions of the same weapon with different generated stats. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for a comparison of generated weapon statistics">
+    Planned image: two versions of the same weapon with different generated statistics.
+  </div>
 
   <h4>Managing the Inventory</h4>
 
@@ -97,7 +138,9 @@
     When the loadout changes, the player's combat stats are rebuilt using the base statistics from each equipped item and any bonuses rolled onto their individual instances.
   </p>
 
-  <!-- Screenshot suggestion: The inventory UI with separate main-hand and off-hand equipment slots. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for the equipment interface">
+    Planned image: inventory interface showing the main-hand and off-hand equipment slots.
+  </div>
 
   <h4>Displaying the Inventory</h4>
 
@@ -125,7 +168,9 @@
     The gold display simply reads the current stack quantity, keeping currency connected to the same system as the rest of the player's loot.
   </p>
 
-  <!-- Screenshot suggestion: The shop interface or vendor upgrade sign beside the gold counter. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for the vendor interface">
+    Planned image: vendor interface and upgrade sign beside the player's gold counter.
+  </div>
 
   <h4>What I Learned</h4>
 
@@ -139,6 +184,13 @@
     There is still plenty of room to improve the interface and item comparison tools, but the underlying structure is flexible enough to support the continued development of Crypt.
   </p>
 
+  <h4>What I Would Revisit</h4>
+
+  <p>
+    Building the data model before the final interface helped the system expand, but it also meant the UI was initially forced to catch up with decisions that were easier to understand in code than on screen. 
+    In a future project, I would prototype the item-comparison view earlier. That would expose which statistics players actually need to compare and could prevent the underlying data from becoming more detailed than the presentation can communicate.
+  </p>
+
   <h4>Next Steps</h4>
 
   <p>
@@ -146,8 +198,28 @@
   </p>
 </article>
       
-      <article>
-  <h3>November 30, 2026 — Building the Procedural Dungeon Generator</h3>
+      <article class="devlog-entry" id="dungeon-generator">
+  <header class="entry-header">
+    <p class="entry-meta"><time datetime="2026-11-30">November 30, 2026</time></p>
+    <h3>Building the Procedural Dungeon Generator</h3>
+    <p class="entry-summary">
+      Combining a validated three-dimensional cell graph with handcrafted modules so procedural layouts can still contain authored challenges and recognizable spaces.
+    </p>
+  </header>
+
+  <aside class="reflection" aria-labelledby="dungeon-reflection-heading">
+    <h4 id="dungeon-reflection-heading">Design reasoning at a glance</h4>
+    <dl>
+      <dt>Intention</dt>
+      <dd>Create layouts that are replayable without allowing randomness to erase pacing, landmarks, or encounter design.</dd>
+      <dt>Decision</dt>
+      <dd>Generate and validate the dungeon as data first, then combine flexible hallway cells with multi-cell authored modules.</dd>
+      <dt>Trade-off</dt>
+      <dd>Modules require extra authoring metadata and placement checks, but they give procedural generation access to spaces with deliberate gameplay purpose.</dd>
+      <dt>Transferable lesson</dt>
+      <dd>Procedural systems become easier to reason about when logical generation, validation, and visual spawning happen as separate stages.</dd>
+    </dl>
+  </aside>
 
   <p>
     One of the largest technical challenges in Crypt has been creating a dungeon generator that can produce unpredictable layouts while still supporting deliberate level design. 
@@ -175,7 +247,9 @@
     This is especially important once rooms can occupy more than one cell, because checking only the position of a module's root would allow the rest of its geometry to overlap another part of the dungeon.
   </p>
 
-  <!-- Screenshot suggestion: The module grid preview showing numbered Vector3Int cells. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for the dungeon module grid preview">
+    Planned image: the editor grid preview showing occupied cells, the origin, and Vector3Int coordinates.
+  </div>
 
   <h4>Generating the Main Path</h4>
 
@@ -211,7 +285,9 @@
     The rooms on either side of this transition record that they connect vertically, allowing their floor and ceiling pieces to be removed later.
   </p>
 
-  <!-- Screenshot suggestion: A wide view of a generated multi-floor dungeon with the room prefabs visible. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for a multi-floor dungeon overview">
+    Planned image: a wide view of a generated multi-floor layout.
+  </div>
 
   <h4>Branches, Loops, and Loot Rooms</h4>
 
@@ -253,7 +329,9 @@
     This makes authoring modules much safer because I can compare the prefab's actual geometry against the footprint that the generator will reserve.
   </p>
 
-  <!-- Screenshot suggestion: A handcrafted module selected in Unity with its coloured grid preview visible. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for a handcrafted dungeon module">
+    Planned image: a handcrafted module selected in Unity with its coloured footprint preview.
+  </div>
 
   <h4>Rotating and Validating Modules</h4>
 
@@ -300,7 +378,9 @@
     Entrances that were never connected remain sealed, so the same prefab can adapt to several different procedural situations.
   </p>
 
-  <!-- Screenshot suggestion: The same module generated twice with different entrances opened and sealed. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space comparing module entrance configurations">
+    Planned image: the same module generated twice with different entrances opened and sealed.
+  </div>
 
   <h4>Guaranteeing an Exit</h4>
 
@@ -336,7 +416,9 @@
     This order is important because navigation and enemy placement both depend on the final generated geometry.
   </p>
 
-  <!-- Screenshot suggestion: A completed dungeon followed by a NavMesh visualization or enemy-filled room. -->
+  <div class="image-placeholder" role="img" aria-label="Reserved space for the completed dungeon and navigation mesh">
+    Planned image: the completed dungeon beside its baked NavMesh or populated enemy layout.
+  </div>
 
   <h4>Connecting Generation to Runes</h4>
 
@@ -365,6 +447,18 @@
     As I continue adding modules, the dungeon should gain more variety without requiring the underlying generator to be completely rewritten.
   </p>
 
+  <h4>What Changed During Development</h4>
+
+  <p>
+    My first version treated every cell as an interchangeable room. It proved that the maze algorithm worked, but it also revealed that technical variety is not the same as experiential variety. 
+    A dungeon can contain hundreds of different connections and still feel repetitive if every space asks the player to do the same thing. The module system came directly from that limitation: randomness now establishes the route, while authored spaces give portions of that route a specific purpose.
+  </p>
+
+  <p>
+    The current approach still has weaknesses. Placement can reject larger modules when the surrounding grid becomes crowded, and random selection does not yet account for which types of spaces have already appeared. 
+    A future improvement would track module history and gameplay purpose, allowing the generator to balance combat arenas, traversal spaces, landmarks, and recovery rooms rather than selecting only by physical size.
+  </p>
+
   <h4>Next Steps</h4>
 
   <p>
@@ -373,12 +467,33 @@
   </p>
 </article>
       
-      <article>
-        <h3>November 8, 2026 — Settings and Visual Changes</h3>
+      <article class="devlog-entry" id="settings-visuals">
+        <header class="entry-header">
+          <p class="entry-meta"><time datetime="2026-11-08">November 8, 2026</time></p>
+          <h3>Settings and Visual Changes</h3>
+          <p class="entry-summary">
+            Improving the player's first minutes with accessible settings while turning the dungeon's visible boundaries into part of its liminal identity.
+          </p>
+        </header>
 
         <p>
-          Today I quickly look at creating settings, a neccesary task that I always put off, even in my GameJam games. As well, I check out the visual rehaul for the more permanent liminal dungeon theme.
+          This week I focused on two areas that affect how players interpret the game before they engage with its deeper systems: basic settings and the dungeon's visual identity. 
+          Settings had often been something I postponed in smaller projects, but playtesting made it clear that poor sensitivity or an uncomfortable field of view can distract from every other design decision. At the same time, the dungeon needed a stronger visual direction so its procedural structure felt intentional rather than unfinished.
         </p>
+
+        <aside class="reflection" aria-labelledby="settings-reflection-heading">
+          <h4 id="settings-reflection-heading">Process reflection</h4>
+          <dl>
+            <dt>Player need</dt>
+            <dd>Players need control over comfort and readability before they can fairly evaluate movement and combat.</dd>
+            <dt>Visual need</dt>
+            <dd>Openings in the dungeon should reinforce scale and mystery instead of exposing an empty edge of the level.</dd>
+            <dt>Decision</dt>
+            <dd>Treat settings as part of the player experience and redesign the void outside the playable space as an intentional layer of distant architecture.</dd>
+            <dt>Lesson</dt>
+            <dd>Presentation and accessibility are not finishing touches; they influence how every underlying mechanic is perceived during a playtest.</dd>
+          </dl>
+        </aside>
 
         <h4>Settings</h4>
         <p>
@@ -389,59 +504,87 @@
           I also added default values for players opening the game for the first time and clamped each setting to a safe range before saving it. 
           When settings change, the manager broadcasts an event so systems such as the player controller can immediately update without constantly checking the menu. 
           This taught me to separate displaying, saving, and applying settings, while giving the project a foundation that can easily support more accessibility, audio, and graphical options later.
-          In the future, adding seetings like this will be a top priority to keep playtesting less frustrating, especially since incorrect sensitivity is one of the first things a player will complain about.
+          In future projects, settings like these will be an earlier priority. They reduce avoidable playtest frustration and make feedback about movement and combat more reliable because players are not fighting an unsuitable sensitivity or field of view.
         </p>
-        <img
-          src="assets/images/SettingsMenu.png"
-          alt="Screenshot of settings menu."
-          >
+        <figure>
+          <img src="assets/images/SettingsMenu.png" alt="Crypt's settings menu with sensitivity, field of view, view bobbing, and audio controls." loading="lazy">
+          <figcaption>The settings menu separates display, persistence, and application so changes can be reflected immediately.</figcaption>
+        </figure>
 
         <h4>Dungeon Visual Rework</h4>
         <p>
           The dungeon was looking pretty rough. Placeholder textures and a lack of modules made the generation feel repetitive and extremely empty. 
           The blank skybox also left no room for imagination or interesting scenery whenever the player could see outside the dungeon. 
           Instead of making the environment feel mysterious, these openings only exposed the limitations of the level.
-
+        </p>
+        <p>
           I decided to improve this in several ways: adding a new skybox, creating a separate background dungeon generator, and opening selected roofs, walls, and sections of brickwork throughout the playable dungeon. 
           The background generator creates distant, unreachable rooms, corridors, towers, and bridges around the main level. 
           These structures do not need to form a fully playable dungeon; they exist to create silhouettes and suggest that the environment continues far beyond the area the player can explore.
-
+        </p>
+        <p>
           Opening parts of the dungeon allows the player to occasionally look into this enormous void of seemingly endless architecture. 
           Rather than seeing a normal outdoor environment, they see more dungeon stretching outward, upward, and downward into the distance. 
           This greatly supports the liminal theme because it makes the dungeon feel less like a collection of rooms and more like an impossible place with no clear beginning or end. 
           Familiar structures are repeated at an unfamiliar scale, with distant corridors that cannot be reached and rooms that appear to serve no purpose. 
           The player is given just enough information to imagine what might exist beyond the playable space, without ever receiving a complete answer.
-
+        </p>
+        <p>
           These openings also create contrast within the level. Enclosed hallways can suddenly lead into spaces overlooking a massive vertical drop, while broken ceilings reveal structures suspended far above the player. 
           The dungeon now feels like a small accessible section of something much larger and stranger. Instead of the void exposing the edge of the level, it has become part of the atmosphere and identity of the dungeon itself.
-          
         </p>
 
-        <img
-          src="assets/images/OldDungeon.png"
-          alt="Before."
-          >
+        <div class="image-grid">
+          <figure>
+            <img src="assets/images/OldDungeon.png" alt="An early version of Crypt's dungeon using placeholder surfaces and an empty exterior." loading="lazy">
+            <figcaption>Before: openings exposed an empty background and made the level boundary obvious.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/images/DungeonPostChanges.png" alt="The revised dungeon with stronger materials, openings, and distant architecture." loading="lazy">
+            <figcaption>After: the exterior became part of the dungeon's visual identity.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/images/BackGroundDungeons.png" alt="Unreachable dungeon structures generated beyond the playable area." loading="lazy">
+            <figcaption>Background structures create silhouettes without needing to form a playable route.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/images/DungeonBackground2.png" alt="A view through the dungeon into layered distant rooms and structures." loading="lazy">
+            <figcaption>Layered architecture suggests a dungeon extending beyond the player's reachable space.</figcaption>
+          </figure>
+        </div>
 
-        <img
-          src="assets/images/DungeonPostChanges.png"
-          alt="After."
-          >
+        <h4>What I Would Test Next</h4>
+        <p>
+          The distant architecture strengthens the theme, but it can also increase visual noise and rendering cost. My next evaluation should compare several levels of background density and fog to find the point where the environment feels impossibly large without obscuring combat silhouettes or creating unnecessary performance problems.
+        </p>
 
-        <h4>Next steps</h4>
+        <h4>Next Steps</h4>
 
         <p>
           Next week I will dive into tying my teammates enemy AI into the game and the damage systems, and explore the creation of some new runes and modules for the dungeon!
         </p>
       </article>
       
-      <article>
-        <h3>November 1, 2026 — Crypt so far.</h3>
+      <article class="devlog-entry" id="crypt-foundations">
+        <header class="entry-header">
+          <p class="entry-meta"><time datetime="2026-11-01">November 1, 2026</time></p>
+          <h3>Establishing Crypt's Foundations</h3>
+          <p class="entry-summary">
+            An early reflection on the two systems most necessary to Crypt's core loop: generating spaces to explore and representing the loot found inside them.
+          </p>
+        </header>
 
         <p>
           Crypt has been a challenge to create, requiring me to research and implement 3D procedural dungeon generation and inventory systems.
-          Both of these systems are massively important to the gameplay experience of Crypt: you can't loot without an inventory system, and you can't
-          fight through non existant dungeons! 
+          Both are essential to the intended experience: loot needs a reliable structure for ownership and equipment, while combat needs spaces that can support repeated runs without presenting the exact same route.
         </p>
+
+        <aside class="reflection" aria-labelledby="foundations-reflection-heading">
+          <h4 id="foundations-reflection-heading">Early design question</h4>
+          <p>
+            How can I build the systems that make Crypt replayable without locking the project into one rigid implementation? My early answer was to separate reusable data from its visual representation: inventory definitions are separate from item instances, and dungeon room data is separate from spawned room prefabs. That shared principle later made both systems easier to expand.
+          </p>
+        </aside>
 
         <h4>Inventory Systems</h4>
         <p>
@@ -465,23 +608,29 @@
           This has been a massive boon to the variety of the dungeon. It allows for handcrafted challenges, visually distinct spaces, and actual level design within a procedurally generated layout.
         </p>
 
-        <h4>Next steps</h4>
+        <h4>What This Early Version Revealed</h4>
+
+        <p>
+          Both prototypes were technically functional, but they exposed the difference between a working system and an engaging one. The inventory needed clearer presentation and equipment interactions, while the dungeon needed authored modules and a stronger visual identity. Those limitations determined the direction of the later entries rather than being treated as isolated polish problems.
+        </p>
+
+        <h4>Next Steps</h4>
 
         <p>
           I am currently working on reworking the visuals of the dungeon to reach a higher fidelity and flesh out the liminal feeling that we want for our dungeon.
           I will post another devlog diving into this work soon!
         </p>
       </article>
-
-      <hr>
-
-      
     </section>
 
-    <!-- Link back to the list of devlogs -->
-    <p>
-      <a href="devlogs.html">← Back to all devlogs</a>
-    </p>
+    <div class="button-row">
+      <a class="button" href="devlogs.html">← Back to all devlogs</a>
+      <a class="button" href="#main-content">Return to top ↑</a>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <p>Crypt is in active development by JoyCrypt Games. Development writing by Travis Davies.</p>
+  </footer>
 </body>
 </html>
