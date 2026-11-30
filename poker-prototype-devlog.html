@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A development reflection on emotion-driven finite state machines and readable autonomous agents in a Unity poker prototype.">
+  <title>Poker Prototype Development Log | Travis Davies</title>
+  <link rel="icon" type="image/png" href="assets/images/vivi-avatar.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">
+      <img class="site-nav__avatar" src="assets/images/vivi-avatar.png" alt="">
+      <span>Travis Davies</span>
+    </a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html" aria-current="page">Devlogs</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <header class="project-header">
+      <p class="eyebrow">Autonomous agents · Project reflection</p>
+      <h1>Poker Prototype</h1>
+      <p class="lede">
+        Designing opponents whose emotions make their decisions readable, reactive, and open to manipulation.
+      </p>
+      <ul class="project-meta" aria-label="Project details">
+        <li>Role: AI designer and programmer</li>
+        <li>Engine: Unity</li>
+        <li>Focus: finite state machines</li>
+        <li>Mohawk College project</li>
+      </ul>
+    </header>
+
+    <section class="project-overview" aria-label="Project overview">
+      <div>
+        <h2>About the project</h2>
+        <p>
+          This prototype uses poker as a controlled environment for autonomous-agent design. Hand strength and legal betting actions provide the underlying situation, but the design focus is how an opponent interprets pressure, carries emotional momentum, signals intent, and reacts to the player and other agents.
+        </p>
+      </div>
+
+      <div>
+        <h3>Reflection focus</h3>
+        <p>
+          The interesting question was not how to produce perfect poker strategy. It was how to make a limited AI feel like an opponent with a readable internal state.
+        </p>
+      </div>
+    </section>
+
+    <section class="devlog-list" aria-labelledby="development-log-heading">
+      <h2 id="development-log-heading">Development log</h2>
+
+      <article class="devlog-entry" id="emotion-driven-ai">
+        <header class="entry-header">
+          <p class="entry-meta"><time datetime="2026-11-30">November 30, 2026</time></p>
+          <h3>Designing Readable AI Through Emotion</h3>
+          <p class="entry-summary">
+            Using emotions as finite-state-machine states allowed the same hand information to produce distinct personalities, mistakes, and opportunities for player deception.
+          </p>
+        </header>
+
+        <aside class="reflection" aria-labelledby="poker-reflection-heading">
+          <h4 id="poker-reflection-heading">Design reasoning at a glance</h4>
+          <dl>
+            <dt>Intention</dt>
+            <dd>Create opponents that communicate enough information for players to form reads, tell lies, and influence the table.</dd>
+            <dt>Decision</dt>
+            <dd>Represent behaviour through emotional FSM states and connect each state to betting thresholds, reactions, and visible facial feedback.</dd>
+            <dt>Trade-off</dt>
+            <dd>Readable personality creates intentional weaknesses and can be exploited, but those weaknesses are also what make interaction possible.</dd>
+            <dt>Lesson</dt>
+            <dd>Game AI can feel intelligent because its cause and effect are legible, not because every decision is mathematically optimal.</dd>
+          </dl>
+        </aside>
+
+        <h4>AI as a Social Performance</h4>
+        <p>
+          I designed the agents around emotional states rather than traditional spatial states such as patrol, investigate, or chase. Neutral, excited, nervous, confident, and smug each represent a different way of interpreting the same game situation. A nervous bot folds more readily and avoids raising, while a confident bot applies pressure and a smug bot can overcommit after success.
+        </p>
+        <p>
+          The wider design also explored suspicious, tilted, and focused states. Those states were distributed differently across planned low-, neutral-, and high-skill opponents. Low-skill agents were intended to reveal information and make emotionally obvious mistakes. Mid-level agents could recognize deception but still become suspicious or tilted. High-skill agents restricted most emotional states and revealed less information, making them more predictable in discipline but harder to manipulate.
+        </p>
+
+        <h4>Choosing and Stabilizing a State</h4>
+        <p>
+          The implemented bot evaluates hand strength alongside pressure from the current bet, visible confidence from other agents, win streaks, emotional momentum, and any emotion carried from the previous hand. These inputs select an emotion, and the emotion then selects the decision thresholds used for folding, calling, raising, or going all-in.
+        </p>
+        <p>
+          An early problem was that reacting to every new input made the bot appear unstable rather than responsive. The solution was to lock its emotion for the current betting street. The state can be reconsidered when the game advances from pre-flop to flop, turn, or river, but it does not flicker between emotions during a single decision window. That constraint made the AI easier for both the player and the developer to understand.
+        </p>
+
+        <h4>Giving the Player a Way to Influence the FSM</h4>
+        <p>
+          Poker does not naturally provide the spatial hearing behaviour often used to demonstrate sensory AI, so I reframed hearing as social information. The player can broadcast a confident or nervous noise through a Unity event listened to by every active bot. A confident signal can push a weaker bot toward nervousness, while an apparently nervous signal can make a bot feel confident or excited and encourage aggression.
+        </p>
+        <p>
+          This turns the AI from a private calculation into a player-agent interaction. The player considers not only the strength of their cards, but also how they want the table to interpret them. Because all bots receive the event, one signal can also produce different reactions across the table depending on each agent's current hand and emotional context.
+        </p>
+
+        <h4>Making Internal State Visible</h4>
+        <p>
+          Readability was supported through facial blend shapes, emotion icons, and short action labels. When the controller changes emotion, its seat immediately refreshes the face. The design documents intentionally exaggerated these expressions because a simplified agent cannot communicate through the small behavioural details available to a human opponent. Strong visual feedback converts an internal enum into information the player can reason about.
+        </p>
+        <p>
+          This does not mean every signal must be truthful. A smug bot may make a reckless play, and another agent may misread that confidence. The important part is that the player can form a hypothesis, observe the result, and revise their understanding. That loop creates a small story around each hand even when the underlying decision rules remain straightforward.
+        </p>
+
+        <h4>Prototype Limits and the Next Iteration</h4>
+        <p>
+          The design planned distinct easy, medium, and hard state machines, but the playable table currently instantiates the EasyBot for every AI seat. The medium and hard controllers remain scaffolds rather than complete behaviours. This gap helped separate the strongest completed idea—the emotional interaction model—from the amount of content required to express several convincing difficulty levels.
+        </p>
+        <p>
+          In another iteration, I would move emotion selection and action tendencies into data-driven profiles shared by one decision system. Difficulty could then control reachable emotions, reaction strength, information leakage, and betting discipline without duplicating entire controller classes. Automated transition tests would also make it easier to confirm that a signal changes behaviour for the intended reason.
+        </p>
+        <p>
+          The project reinforced that believable AI is not identical to unbeatable AI. An opponent becomes interesting when players can recognize patterns, provoke reactions, and occasionally discover that their read was wrong. The emotional FSM created those opportunities while keeping the behaviour explainable enough to tune.
+        </p>
+      </article>
+    </section>
+
+    <div class="button-row">
+      <a class="button" href="devlogs.html">← Back to all devlogs</a>
+      <a class="button" href="#main-content">Return to top ↑</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
+</body>
+</html>

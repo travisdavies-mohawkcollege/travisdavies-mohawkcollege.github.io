@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A development reflection on high-speed CharacterController movement and Rigidbody-based alternatives in Solar Sailor.">
+  <title>Solar Sailor Development Log | Travis Davies</title>
+  <link rel="icon" type="image/png" href="assets/images/vivi-avatar.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="site-nav__brand" href="index.html">
+      <img class="site-nav__avatar" src="assets/images/vivi-avatar.png" alt="">
+      <span>Travis Davies</span>
+    </a>
+    <div class="site-nav__links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="devlogs.html" aria-current="page">Devlogs</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <header class="project-header">
+      <p class="eyebrow">Movement systems · Project reflection</p>
+      <h1>Solar Sailor</h1>
+      <p class="lede">
+        What a high-speed hoverboard prototype taught me about choosing a movement abstraction that matches the behaviour I actually want.
+      </p>
+      <ul class="project-meta" aria-label="Project details">
+        <li>Role: gameplay programmer</li>
+        <li>Engine: Unity</li>
+        <li>Focus: player movement</li>
+        <li>Status: archived prototype</li>
+      </ul>
+    </header>
+
+    <section class="project-overview" aria-label="Project overview">
+      <div>
+        <h2>About the project</h2>
+        <p>
+          Solar Sailor experimented with several connected movement modes: conventional third-person movement, board flight, a manual freefall mode, and surface grinding. The board needed to preserve speed, hover over uneven terrain, respond to slopes, bank visually, stall, and transfer some momentum back to the player when dismounted.
+        </p>
+      </div>
+
+      <div>
+        <h3>Reflection focus</h3>
+        <p>
+          This entry is about the cost of forcing physically expressive movement through a CharacterController, not a claim that CharacterController is always the wrong choice.
+        </p>
+      </div>
+    </section>
+
+    <section class="devlog-list" aria-labelledby="development-log-heading">
+      <h2 id="development-log-heading">Development log</h2>
+
+      <article class="devlog-entry" id="character-controller-reflection">
+        <header class="entry-header">
+          <p class="entry-meta"><time datetime="2026-11-30">November 30, 2026</time></p>
+          <h3>When Precise Control Became Manual Physics</h3>
+          <p class="entry-summary">
+            The CharacterController made the first board prototype easy to direct, but each new physical behaviour required another custom correction layered onto the same movement loop.
+          </p>
+        </header>
+
+        <aside class="reflection" aria-labelledby="solar-reflection-heading">
+          <h4 id="solar-reflection-heading">Design reasoning at a glance</h4>
+          <dl>
+            <dt>Intention</dt>
+            <dd>Create a fast board that could hover, dive, climb, stall, bank, grind, and carry momentum between movement modes.</dd>
+            <dt>Decision</dt>
+            <dd>Track a custom board velocity and move the existing CharacterController directly every frame.</dd>
+            <dt>Trade-off</dt>
+            <dd>The movement was immediately controllable, but collisions and forces could not naturally produce the behaviour, so every physical response became another authored rule.</dd>
+            <dt>Lesson</dt>
+            <dd>Choose a movement foundation based on the interactions the object must support, not simply the controller already attached to the player.</dd>
+          </dl>
+        </aside>
+
+        <h4>Why the Approach Was Appealing</h4>
+        <p>
+          Solar Sailor began with a CharacterController that already handled ordinary third-person movement. Reusing it for the board meant I could keep one player object, one camera target, and one place to switch between on-foot, aiming, board flight, and advanced flight. A custom velocity vector gave me direct control over acceleration and let the board respond immediately to camera direction and player input.
+        </p>
+        <p>
+          That control was useful while proving the idea. It also hid the future cost. A CharacterController is designed for intentionally positioned, kinematic character movement. The board was asking for something closer to a physical vehicle whose motion should emerge from gravity, collisions, suspension, friction, and changes in terrain.
+        </p>
+
+        <h4>Rebuilding Physical Behaviour by Hand</h4>
+        <p>
+          As the board expanded, its movement loop accumulated separate systems for forward acceleration, braking drag, sideways grip, speed limits, dive acceleration, climb penalties, gravity, stall behaviour, and momentum transfer when leaving the board. Hovering required five downward raycasts with different weights, spring-like lift, vertical damping, and extra rewards for flying near the ground.
+        </p>
+        <p>
+          Slopes exposed the mismatch most clearly. Downward hover rays reacted too late when the board reached a steep surface, so I added a heavier front ray, hill-assist force, and another forward-angled ray that predicted rising terrain and injected upward velocity. Grinding added a SphereCast, surface projection, magnet force, stick gravity, friction, and custom steering along the detected plane. These solutions could be tuned individually, but they were compensating for physical relationships the controller did not provide on its own.
+        </p>
+
+        <h4>Where the Complexity Spread</h4>
+        <p>
+          Movement corrections also created presentation corrections. Camera targets needed separate smoothing and clamping so high-speed turns did not pull the player off screen. Advanced flight required rules to prevent steering from cancelling gravity, while returning to normal flight needed a temporary direction lock and camera transition to hide sudden changes in orientation. Each local fix made sense, but together they made the controller increasingly difficult to reason about.
+        </p>
+        <p>
+          I created a separate RigidbodyBoard component during development, but the playable prototype remained concentrated in the CharacterController. That unfinished split is a useful record of the problem: I recognized that the movement needed a different foundation after too much behaviour had already become coupled to the original controller.
+        </p>
+
+        <h4>What I Would Build Differently</h4>
+        <p>
+          I would still use a CharacterController for predictable on-foot movement, but I would author the board as a Rigidbody from the beginning. Hover points could apply forces during the physics step, gravity and drag could operate through the same body, and collisions could redirect momentum instead of requiring every response to be calculated before calling <code>Move</code>. Steering would remain authored, but it would guide a physical body rather than replace one.
+        </p>
+        <p>
+          The larger lesson is not that Rigidbody movement is automatically easier. It is that the movement model should share responsibility with the engine in the areas where emergent physical behaviour is desirable. CharacterController offered complete authority, but complete authority also meant complete responsibility. For Solar Sailor's board, that responsibility was not worth the struggle.
+        </p>
+      </article>
+    </section>
+
+    <div class="button-row">
+      <a class="button" href="devlogs.html">← Back to all devlogs</a>
+      <a class="button" href="#main-content">Return to top ↑</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Portfolio and development writing by Travis Davies.</p>
+  </footer>
+</body>
+</html>
