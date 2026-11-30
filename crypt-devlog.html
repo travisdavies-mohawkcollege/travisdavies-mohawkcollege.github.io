@@ -39,6 +39,340 @@
     <!-- Add new devlog entries above the older entries -->
     <section>
       <h2>Development Log</h2>
+
+<article>
+  <h3>November 30, 2026 — Building the Inventory and Equipment System</h3>
+
+  <p>
+    Another important system in Crypt is the player's inventory. 
+    Because the game is built around collecting loot, comparing equipment, and changing weapons, I needed an inventory that could support both simple stackable resources and individually generated pieces of equipment.
+  </p>
+
+  <h4>Item Definitions and Generated Items</h4>
+
+  <p>
+    The system separates an item's shared definition from its individual inventory instance. 
+    An ItemDefinition contains information shared by every copy of that item, including its name, icon, rarity, elemental type, stack limit, base stats, and valid equipment slots.
+  </p>
+
+  <p>
+    Generated inventory items store information unique to that particular copy. 
+    Each piece of equipment receives its own instance ID and can contain randomly generated stat bonuses. 
+    This allows two weapons with the same base definition to have different rolls while still sharing the same icon, name, and basic behaviour.
+  </p>
+
+  <p>
+    Resources such as gold do not need unique stats, so they can stack together using a much larger stack limit. 
+    Equipment remains individually identifiable, while common resources can be stored efficiently.
+  </p>
+
+  <!-- Screenshot suggestion: Several versions of the same weapon with different generated stats. -->
+
+  <h4>Managing the Inventory</h4>
+
+  <p>
+    The player's inventory stores the generated item instances, while an item catalog is used to find their original definitions. 
+    Inventory services handle operations such as adding items, removing items, changing stack quantities, and checking whether the player owns enough of a resource.
+  </p>
+
+  <p>
+    Keeping this logic outside the user interface means gameplay systems can interact with the inventory without needing to know how it is currently displayed. 
+    For example, loot, vendors, gold counters, and equipment menus can all use the same underlying inventory data.
+  </p>
+
+  <h4>Equipment and Weapon Slots</h4>
+
+  <p>
+    Equipment is handled by a separate loadout that records which item instance is assigned to each equipment slot. 
+    The item itself remains inside the inventory, while the loadout stores a reference to its unique instance ID.
+  </p>
+
+  <p>
+    Before equipping an item, the equipment service confirms that the item still exists, is not a stackable resource, supports the requested slot, and is not already being used in another slot. 
+    Weapons can be assigned to the main hand or off hand, allowing the player to switch between them during combat.
+  </p>
+
+  <p>
+    The equipped weapon determines which elemental attacks, mana costs, animations, and passive effects are available. 
+    When the loadout changes, the player's combat stats are rebuilt using the base statistics from each equipped item and any bonuses rolled onto their individual instances.
+  </p>
+
+  <!-- Screenshot suggestion: The inventory UI with separate main-hand and off-hand equipment slots. -->
+
+  <h4>Displaying the Inventory</h4>
+
+  <p>
+    The inventory interface reads the player's current items and creates a row for each entry. 
+    These rows display information such as the item's icon, name, quantity, rarity, and generated stats. 
+    Selecting an item allows the player to inspect it and perform valid actions, such as equipping a weapon or moving it into a different hand.
+  </p>
+
+  <p>
+    The UI is intended to display the inventory rather than control its rules directly. 
+    If an item is added through loot or removed by another system, the interface can refresh from the underlying data instead of maintaining a separate version of the inventory.
+  </p>
+
+  <h4>Gold and Vendors</h4>
+
+  <p>
+    Gold is implemented as a stackable inventory item with a very high stack limit. 
+    This allows shops and upgrade signs to use the same add, remove, and quantity-checking operations as every other resource.
+  </p>
+
+  <p>
+    The vendor system checks the player's gold before completing a purchase or shop upgrade. 
+    If the player has enough, the required amount is removed from the inventory and the purchased item can be added using the normal inventory service. 
+    The gold display simply reads the current stack quantity, keeping currency connected to the same system as the rest of the player's loot.
+  </p>
+
+  <!-- Screenshot suggestion: The shop interface or vendor upgrade sign beside the gold counter. -->
+
+  <h4>What I Learned</h4>
+
+  <p>
+    Building this system taught me the value of separating item definitions, generated instances, equipment state, and interface code. 
+    Each part has a clear responsibility, which makes it easier to add new item types without rewriting the entire inventory.
+  </p>
+
+  <p>
+    The system now provides a foundation for randomized loot, elemental weapons, equipment progression, shops, crafting resources, and other collectible items. 
+    There is still plenty of room to improve the interface and item comparison tools, but the underlying structure is flexible enough to support the continued development of Crypt.
+  </p>
+
+  <h4>Next Steps</h4>
+
+  <p>
+    My next steps are to improve item comparisons, make rarity and stat differences easier to understand, and continue polishing the interaction between loot, equipment, vendors, and the inventory interface.
+  </p>
+</article>
+      
+      <article>
+  <h3>November 30, 2026 — Building the Procedural Dungeon Generator</h3>
+
+  <p>
+    One of the largest technical challenges in Crypt has been creating a dungeon generator that can produce unpredictable layouts while still supporting deliberate level design. 
+    I wanted each dungeon to feel different, but I did not want procedural generation to reduce every room to an interchangeable hallway. 
+    The resulting system combines grid-based generation with handcrafted modules, allowing the dungeon to build its overall structure procedurally and then insert more carefully designed encounters into that structure.
+  </p>
+
+  <h4>Representing the Dungeon as Data</h4>
+
+  <p>
+    The foundation of the generator is a three-dimensional grid represented using Unity's Vector3Int type. 
+    Each coordinate represents one possible dungeon cell, including its horizontal position and vertical floor. 
+    A configurable spacing value converts these grid coordinates into world positions, meaning the generator can reason using simple integer coordinates before any GameObjects are created.
+  </p>
+
+  <p>
+    Every generated hallway cell receives a RoomData object. 
+    This object records its grid coordinate, the direction from which it was entered, its room type, and a collection of neighbouring cells to which it is connected. 
+    The generator stores these objects in a dictionary using their Vector3Int coordinates as keys, making it quick to determine whether a room exists at a particular location.
+  </p>
+
+  <p>
+    A separate HashSet tracks every occupied coordinate. 
+    Both ordinary rooms and larger modules reserve cells through this same collection, so the generator has one reliable source for checking whether space is available. 
+    This is especially important once rooms can occupy more than one cell, because checking only the position of a module's root would allow the rest of its geometry to overlap another part of the dungeon.
+  </p>
+
+  <!-- Screenshot suggestion: The module grid preview showing numbered Vector3Int cells. -->
+
+  <h4>Generating the Main Path</h4>
+
+  <p>
+    The generator creates the logical layout before spawning any of the visible dungeon geometry. 
+    It begins by clearing the previous generation data, calculating the available cell budget, and reserving enough room for the required entrance and exit modules. 
+    The entrance is placed near the centre of the lowest floor, with the generator testing its possible rotations until it finds one that fits inside the grid.
+  </p>
+
+  <p>
+    From the entrance, the generator creates a hallway and begins expanding through the grid. 
+    A stack stores the current path through the dungeon. 
+    At each step, the generator examines the most recently created cell, collects all unoccupied neighbouring directions, and selects where the path should continue.
+  </p>
+
+  <p>
+    Direction selection is not completely random. 
+    A straightness value gives the generator a chance to continue in the same direction as the previous room, producing longer corridors and a more maze-like structure. 
+    When it does not continue straight, it selects another available direction at random. 
+    This gives me control over the overall character of the dungeon without requiring a fixed layout.
+  </p>
+
+  <p>
+    If the current room cannot expand, the generator removes it from the path and returns to an earlier room that may still have free neighbours. 
+    This backtracking behaviour allows the generator to recover from dead ends instead of immediately ending the dungeon. 
+    The process continues until it reaches the requested number of occupied cells or runs out of valid expansion points.
+  </p>
+
+  <p>
+    The dungeon also supports multiple vertical floors. 
+    When a path cannot continue horizontally, the generator can attempt to create a room above it. 
+    The probability of moving to the next floor increases each time the attempt fails, then resets after a successful transition. 
+    The rooms on either side of this transition record that they connect vertically, allowing their floor and ceiling pieces to be removed later.
+  </p>
+
+  <!-- Screenshot suggestion: A wide view of a generated multi-floor dungeon with the room prefabs visible. -->
+
+  <h4>Branches, Loops, and Loot Rooms</h4>
+
+  <p>
+    Once the main route has been generated, the system can grow additional branches from rooms that still have open space around them. 
+    Each branch selects a valid starting room and follows the same path-building rules for a configurable distance. 
+    This prevents every dungeon from feeling like one long corridor and creates optional areas away from the most direct route.
+  </p>
+
+  <p>
+    The final room of a successful branch can be converted into a loot room. 
+    When the dungeon is later spawned, this cell uses a special room prefab containing a chest. 
+    The chest is aligned using the direction from which the room was entered and is initialized using the current dungeon level, connecting procedural layout generation to the game's loot progression.
+  </p>
+
+  <p>
+    The generator also performs a second pass that looks for neighbouring rooms that were created beside one another but are not already connected. 
+    Based on the dungeon's loop chance, it can open a passage between them. 
+    These loops create alternate routes and reduce the number of areas where the player must completely retrace their steps.
+  </p>
+
+  <h4>Adding Handcrafted Modules</h4>
+
+  <p>
+    Individual grid rooms were enough to create large mazes, but they could not provide much meaningful level design by themselves. 
+    To solve this, I created a module system for placing handcrafted rooms inside the procedural layout. 
+    A module can occupy any number of grid cells, allowing it to represent a decorated room, bridge, arena, staircase, combat challenge, or another unique structure.
+  </p>
+
+  <p>
+    Each module prefab contains a RoomModule component describing its footprint as a list of local Vector3Int coordinates. 
+    These coordinates are stored relative to the module's origin, so the same module can be moved and rotated without manually creating separate versions of it. 
+    Modules are organized into small, medium, and large categories inside a ScriptableObject catalog, allowing the generator to control how frequently each size appears.
+  </p>
+
+  <p>
+    I also created an editor grid preview that draws the module's cells and coordinate labels directly in the Unity Scene view. 
+    Occupied cells, empty cells, and the origin use different colours. 
+    This makes authoring modules much safer because I can compare the prefab's actual geometry against the footprint that the generator will reserve.
+  </p>
+
+  <!-- Screenshot suggestion: A handcrafted module selected in Unity with its coloured grid preview visible. -->
+
+  <h4>Rotating and Validating Modules</h4>
+
+  <p>
+    Before placing a module, the generator creates a temporary PlacedModule representation. 
+    It rotates every local footprint coordinate in ninety-degree increments and translates the result into dungeon-grid coordinates. 
+    It then checks every resulting cell to confirm that the module remains inside the grid and does not overlap an occupied room or another module.
+  </p>
+
+  <p>
+    Only after the entire footprint passes validation does the generator commit the placement and reserve its cells. 
+    This prevents partially placed modules from corrupting the dungeon data when a placement attempt fails. 
+    If a selected module cannot fit, the generator can test other modules, entrances, and rotations before falling back to an ordinary room.
+  </p>
+
+  <p>
+    This data-first approach also means failed placement attempts do not require GameObjects to be spawned and destroyed. 
+    The generator can cheaply test several possible arrangements using grid coordinates, then instantiate only the layout that was successfully accepted.
+  </p>
+
+  <h4>Connecting Module Entrances</h4>
+
+  <p>
+    Every module contains authored Entrance components positioned at its possible exits. 
+    An entrance records its local cell, facing direction, and connection type. 
+    When the module is rotated, both the entrance coordinate and its direction are rotated by the same amount, producing a runtime PlacedEntrance with the correct world-grid information.
+  </p>
+
+  <p>
+    To attach a module, the generator searches for an entrance whose type is compatible and whose rotated direction faces the existing dungeon connection. 
+    It uses that entrance to calculate where the module's origin would need to be placed. 
+    The complete footprint is then validated before the two entrances are marked as connected.
+  </p>
+
+  <p>
+    Unused entrances remain available as possible starting points for future hallways or modules. 
+    This allows generation to continue from multiple sides of a handcrafted space rather than treating it as a dead end. 
+    In theory, I can create a large arena with several exits, and the generator can use any valid combination of those exits when constructing the rest of the dungeon.
+  </p>
+
+  <p>
+    Entrances also control their own presentation. 
+    Once the layout is complete, connected entrances disable their blocking walls and colliders while enabling the appropriate open-doorway visuals. 
+    Entrances that were never connected remain sealed, so the same prefab can adapt to several different procedural situations.
+  </p>
+
+  <!-- Screenshot suggestion: The same module generated twice with different entrances opened and sealed. -->
+
+  <h4>Guaranteeing an Exit</h4>
+
+  <p>
+    After the main route and optional branches have been created, the generator attempts to place the exit module. 
+    It first tries the end of the latest branch or main path, helping the exit appear near the far end of the generated route. 
+    If that placement is impossible, it searches other rooms and unused module entrances until it finds a valid connection.
+  </p>
+
+  <p>
+    Treating the entrance and exit as required modules gives them the same rotation, footprint, and entrance validation as every other handcrafted structure. 
+    It also allows their visuals to be redesigned without rewriting the core path-generation algorithm.
+  </p>
+
+  <h4>Turning the Layout Into a Playable Level</h4>
+
+  <p>
+    Once generation has finished, the system finally instantiates the dungeon. 
+    Ordinary cells are converted from grid coordinates into world positions and spawn either the standard room prefab or the loot-room prefab. 
+    Each spawned RoomView reads its RoomData and enables or disables its north, south, east, and west walls based on its recorded connections. 
+    The same process controls torches, floors, and ceilings for horizontal and vertical passages.
+  </p>
+
+  <p>
+    Handcrafted modules are spawned at their calculated origin with their chosen ninety-degree rotation. 
+    Their entrance visuals are then configured using the connection data produced during generation. 
+    This keeps the procedural logic separate from the visual GameObjects: the generator decides what exists and how it connects, while the room and module prefabs decide how that information should look.
+  </p>
+
+  <p>
+    The NavMesh is built only after every room and module has been spawned and configured. 
+    Enemy spawn points can then be collected from the completed dungeon, and the enemy director uses the dungeon level to determine its enemy allowance. 
+    This order is important because navigation and enemy placement both depend on the final generated geometry.
+  </p>
+
+  <!-- Screenshot suggestion: A completed dungeon followed by a NavMesh visualization or enemy-filled room. -->
+
+  <h4>Connecting Generation to Runes</h4>
+
+  <p>
+    Before generation begins, the DungeonManager restores a set of baseline values and then applies the player's equipped runes. 
+    Runes can modify values such as grid size, target room count, straightness, loop chance, branch count, and branch length. 
+    This means the dungeon is not only random; its structure can also respond to the player's choices.
+  </p>
+
+  <p>
+    A rune might create a larger dungeon with more branches, increase the number of alternate paths, or produce longer and straighter corridors. 
+    Because these effects alter the generator's configuration rather than individual prefabs, they can create broad changes to the dungeon while continuing to use the same underlying rooms and modules.
+  </p>
+
+  <h4>What I Learned</h4>
+
+  <p>
+    The most important part of this system has been separating the dungeon's logical representation from its visual representation. 
+    Building the grid, connections, footprints, and entrances as data first makes it possible to validate the complete layout before committing to expensive scene objects. 
+    It also makes failures easier to understand because I can determine whether a problem comes from the generated data, the placement rules, or the prefab used to display it.
+  </p>
+
+  <p>
+    Combining procedural hallways with handcrafted modules has given me a much better balance between replayability and intentional design. 
+    The generator can still create unpredictable routes, but those routes can now pass through recognizable arenas, bridges, landmarks, and combat spaces. 
+    As I continue adding modules, the dungeon should gain more variety without requiring the underlying generator to be completely rewritten.
+  </p>
+
+  <h4>Next Steps</h4>
+
+  <p>
+    My next steps are to create more modules with distinct gameplay purposes, improve how modules are distributed, and continue connecting dungeon difficulty to the rune system. 
+    I also want to expand the vertical connection options and further develop the background dungeon so the playable layout feels like one small part of a much larger, impossible structure.
+  </p>
+</article>
+      
       <article>
         <h3>November 8, 2026 — Settings and Visual Changes</h3>
 
