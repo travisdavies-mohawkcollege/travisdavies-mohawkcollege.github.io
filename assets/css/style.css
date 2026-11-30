@@ -441,6 +441,11 @@ figure {
   margin: 2rem 0;
 }
 
+.figure-compact {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
 img {
   display: block;
   width: 100%;
@@ -464,19 +469,6 @@ figcaption {
 
 .image-grid figure {
   margin: 0;
-}
-
-.image-placeholder {
-  display: grid;
-  min-height: 11rem;
-  margin: 2rem 0;
-  padding: 1rem;
-  place-items: center;
-  border: 1px dashed #50606c;
-  border-radius: 0.65rem;
-  background: #0c1014;
-  color: var(--muted);
-  text-align: center;
 }
 
 .site-footer {

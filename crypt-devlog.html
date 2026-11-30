@@ -109,10 +109,6 @@
     Equipment remains individually identifiable, while common resources can be stored efficiently.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space for a comparison of generated weapon statistics">
-    Planned image: two versions of the same weapon with different generated statistics.
-  </div>
-
   <h4>Managing the Inventory</h4>
 
   <p>
@@ -142,10 +138,6 @@
     When the loadout changes, the player's combat stats are rebuilt using the base statistics from each equipped item and any bonuses rolled onto their individual instances.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space for the equipment interface">
-    Planned image: inventory interface showing the main-hand and off-hand equipment slots.
-  </div>
-
   <h4>Displaying the Inventory</h4>
 
   <p>
@@ -172,9 +164,10 @@
     The gold display simply reads the current stack quantity, keeping currency connected to the same system as the rest of the player's loot.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space for the vendor interface">
-    Planned image: vendor interface and upgrade sign beside the player's gold counter.
-  </div>
+  <figure>
+    <img src="assets/images/vendor-upgrade-sign.png" alt="First-person view of the town vendor beside a sign offering to unlock common gear for ten gold" loading="lazy">
+    <figcaption>The vendor begins as a visible progression goal: the player spends gold at the nearby sign to unlock the shop's first gear tier.</figcaption>
+  </figure>
 
   <h4>What I Learned</h4>
 
@@ -251,9 +244,10 @@
     This is especially important once rooms can occupy more than one cell, because checking only the position of a module's root would allow the rest of its geometry to overlap another part of the dungeon.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space for the dungeon module grid preview">
-    Planned image: the editor grid preview showing occupied cells, the origin, and Vector3Int coordinates.
-  </div>
+  <figure class="figure-compact">
+    <img src="assets/images/module-building-tool.png" alt="Unity editor module-building preview showing a tall dungeon room covered by green grid cells and coordinate labels" loading="lazy">
+    <figcaption>The module-building preview exposes each occupied grid cell and coordinate, making it easier to check a prefab against the footprint the generator will reserve.</figcaption>
+  </figure>
 
   <h4>Generating the Main Path</h4>
 
@@ -289,9 +283,10 @@
     The rooms on either side of this transition record that they connect vertically, allowing their floor and ceiling pieces to be removed later.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space for a multi-floor dungeon overview">
-    Planned image: a wide view of a generated multi-floor layout.
-  </div>
+  <figure>
+    <img src="assets/images/multifloor-dungeon.png" alt="First-person view across multiple dungeon floors suspended in a cosmic void" loading="lazy">
+    <figcaption>A generated multi-floor dungeon seen through an opening, showing how playable structures can continue vertically through the surrounding void.</figcaption>
+  </figure>
 
   <h4>Branches, Loops, and Loot Rooms</h4>
 
@@ -332,10 +327,6 @@
     Occupied cells, empty cells, and the origin use different colours. 
     This makes authoring modules much safer because I can compare the prefab's actual geometry against the footprint that the generator will reserve.
   </p>
-
-  <div class="image-placeholder" role="img" aria-label="Reserved space for a handcrafted dungeon module">
-    Planned image: a handcrafted module selected in Unity with its coloured footprint preview.
-  </div>
 
   <h4>Rotating and Validating Modules</h4>
 
@@ -382,10 +373,6 @@
     Entrances that were never connected remain sealed, so the same prefab can adapt to several different procedural situations.
   </p>
 
-  <div class="image-placeholder" role="img" aria-label="Reserved space comparing module entrance configurations">
-    Planned image: the same module generated twice with different entrances opened and sealed.
-  </div>
-
   <h4>Guaranteeing an Exit</h4>
 
   <p>
@@ -419,10 +406,6 @@
     Enemy spawn points can then be collected from the completed dungeon, and the enemy director uses the dungeon level to determine its enemy allowance. 
     This order is important because navigation and enemy placement both depend on the final generated geometry.
   </p>
-
-  <div class="image-placeholder" role="img" aria-label="Reserved space for the completed dungeon and navigation mesh">
-    Planned image: the completed dungeon beside its baked NavMesh or populated enemy layout.
-  </div>
 
   <h4>Connecting Generation to Runes</h4>
 
